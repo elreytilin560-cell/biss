@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+/>
+
+<title>Admin BISS</title>
+
+<style>
+
+body{
+
+    margin:0;
+
+    background:#0f172a;
+
+    color:white;
+
+    font-family:Arial;
+
+}
+
+.header{
+
+    padding:20px;
+
+    background:#020617;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+}
+
+.container{
+
+    padding:40px;
+
+}
+
+.report-card{
+
+    background:#1e293b;
+
+    padding:20px;
+
+    border-radius:20px;
+
+    margin-bottom:20px;
+
+}
+
+.report-card img{
+
+    width:300px;
+
+    border-radius:20px;
+
+    margin-top:15px;
+
+}
+
+.delete-btn{
+
+    margin-top:20px;
+
+    background:#ef4444;
+
+    color:white;
+
+    border:none;
+
+    padding:12px 20px;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<script>
+
+const token =
+localStorage.getItem(
+    "token"
+);
+
+if(!token){
+
+    alert(
+        "Debes iniciar sesión"
+    );
+
+    window.location.href =
+    "../frontend/index.html";
+
+}
+
+</script>
+
+<div class="header">
+
+<h1>
+🛡️ Panel Admin BISS
+</h1>
+
+<button
+onclick="logout()"
+class="delete-btn"
+>
+Cerrar sesión
+</button>
+
+</div>
+
+<div
+class="container"
+id="reportsContainer"
+></div>
+
+<script>
+
+async function cargarReportes(){
+
+    try{
+
+        const response =
+        await fetch(
+            "http://localhost:5000/api/reports"
+        );
+
+        const reports =
+        await response.json();
+
+        const container =
+        document.getElementById(
+            "reportsContainer"
+        );
+
+        container.innerHTML = "";
+
+        reports.forEach(report=>{
+
+            container.innerHTML += `
+
+            <div class="report-card">
+
+                <h2>
+                ${report.title}
+                </h2>
+
+                <p>
+                ${report.description}
+                </p>
+
+                <strong>
+                Peligro:
+                ${report.danger_level}
+                </strong>
+
+                <br><br>
+
+                <strong>
+                GPS:
+                </strong>
+
+                ${report.latitude},
+                ${report.longitude}
+
+                ${
+                    report.image
+                    ?
+                    `
+                    <br><br>
+
+                    <img
+                    src="
+                    http://localhost:5000/uploads/${report.image}
+                    "
+                    >
+                    `
+                    :
+                    ""
+                }
+
+                <br>
+
+                <button
+                class="delete-btn"
+                onclick="
+                eliminarReporte(
+                    ${report.id}
+                )
+                "
+                >
+
+                Eliminar reporte
+
+                </button>
+
+            </div>
+
+            `;
+
+        });
+
+    }catch(error){
+
+        console.log(error);
+
+    }
+
+}
+
+async function eliminarReporte(id){
+
+    if(
+        !confirm(
+            "Eliminar reporte?"
+        )
+    ) return;
+
+    try{
+
+        await fetch(
+            `
+            http://localhost:5000/api/reports/${id}
+            `,
+            {
+                method:"DELETE"
+            }
+        );
+
+        cargarReportes();
+
+    }catch(error){
+
+        console.log(error);
+
+    }
+
+}
+
+function logout(){
+
+    localStorage.removeItem(
+        "token"
+    );
+
+    localStorage.removeItem(
+        "user"
+    );
+
+    window.location.href =
+    "../frontend/index.html";
+
+}
+
+cargarReportes();
+
+</script>
+
+</body>
+</html>

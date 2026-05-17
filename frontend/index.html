@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+/>
+
+<title>BISS</title>
+
+<!-- PWA -->
+
+<link
+rel="manifest"
+href="manifest.json"
+/>
+
+<!-- CSS ORIGINAL -->
+
+<link
+rel="stylesheet"
+href="css/style.css"
+/>
+
+<!-- LEAFLET -->
+
+<link
+rel="stylesheet"
+href="https://unpkg.com/leaflet/dist/leaflet.css"
+/>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<style>
+
+#map{
+
+    width:100%;
+
+    height:600px;
+
+    border-radius:30px;
+
+    overflow:hidden;
+
+}
+
+.login-modal{
+
+    position:fixed;
+
+    top:50%;
+
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    background:white;
+
+    padding:30px;
+
+    border-radius:20px;
+
+    z-index:99999;
+
+    width:340px;
+
+    display:none;
+
+    box-shadow:0 20px 50px rgba(0,0,0,.3);
+
+}
+
+.login-modal input{
+
+    width:100%;
+
+    padding:14px;
+
+    margin-bottom:12px;
+
+    border-radius:12px;
+
+    border:1px solid #ccc;
+
+}
+
+.login-modal button{
+
+    width:100%;
+
+    padding:14px;
+
+    border:none;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    font-weight:bold;
+
+}
+
+.login-btn{
+
+    background:#0f172a;
+
+    color:white;
+
+}
+
+.register-btn{
+
+    background:#10b981;
+
+    color:white;
+
+}
+
+.close-btn{
+
+    background:#ef4444;
+
+    color:white;
+
+    margin-top:10px;
+
+}
+
+.map-section{
+
+    padding:80px 5%;
+
+    background:white;
+
+}
+
+.map-title{
+
+    font-size:50px;
+
+    margin-bottom:20px;
+
+    font-weight:800;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="header">
+
+<div class="logo">
+BISS
+</div>
+
+<nav class="nav">
+
+<a href="#">
+Funciones
+</a>
+
+<a href="#">
+Zonas
+</a>
+
+<a href="#">
+Reportar
+</a>
+
+</nav>
+
+<div
+id="loginArea"
+>
+
+<button
+
+onclick="
+document.getElementById(
+'loginModal'
+).style.display='block'
+"
+
+class="login-btn"
+>
+
+Usar App →
+
+</button>
+
+<a
+href="manifest.json"
+download
+>
+
+<button class="register-btn">
+Descargar App
+</button>
+
+</a>
+
+</div>
+
+</header>
+
+<!-- HERO -->
+
+<section class="hero">
+
+<div class="hero-left">
+
+<div class="badge">
+CL HECHO PARA CHILE
+</div>
+
+<h1>
+
+Navega
+
+<span style="color:#0ea5e9;">
+seguro
+</span>
+
+cuando llueve en
+
+<span style="color:#10b981;">
+Chile
+</span>
+
+</h1>
+
+<p>
+
+BISS calcula rutas que evitan zonas inundadas
+en tiempo real.
+
+Reporta incidentes,
+salva vidas y llega a tu destino
+por el camino más seguro.
+
+</p>
+
+<div class="hero-buttons">
+
+<button
+
+onclick="
+document.getElementById(
+'loginModal'
+).style.display='block'
+"
+
+class="primary-btn"
+>
+
+🌊 Abrir App gratis
+
+</button>
+
+<button class="secondary-btn">
+
+Ver funciones →
+
+</button>
+
+</div>
+
+<div class="stats">
+
+<div>
+<h2>22+</h2>
+<p>Zonas monitoreadas</p>
+</div>
+
+<div>
+<h2>100%</h2>
+<p>Gratuito</p>
+</div>
+
+<div>
+<h2>Chile</h2>
+<p>Todo el país</p>
+</div>
+
+</div>
+
+</div>
+
+<div class="hero-right">
+
+<img
+src="assets/phone.png"
+alt="BISS"
+class="phone-image"
+/>
+
+</div>
+
+</section>
+
+<!-- MAPA -->
+
+<section class="map-section">
+
+<h2 class="map-title">
+Mapa en tiempo real
+</h2>
+
+<div id="map"></div>
+
+</section>
+
+<section
+style="
+padding:60px 5%;
+"
+>
+
+<h2
+style="
+font-size:40px;
+margin-bottom:20px;
+"
+>
+Reportar inundación
+</h2>
+
+<input
+type="text"
+id="reportTitle"
+placeholder="Título"
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+"
+/>
+
+<textarea
+id="reportDescription"
+placeholder="Descripción"
+style="
+width:100%;
+padding:15px;
+height:120px;
+margin-bottom:10px;
+"
+></textarea>
+
+<select
+id="reportDanger"
+style="
+width:100%;
+padding:15px;
+margin-bottom:10px;
+"
+>
+
+<option value="bajo">
+Bajo
+</option>
+
+<option value="medio">
+Medio
+</option>
+
+<option value="alto">
+Alto
+</option>
+
+</select>
+
+<input
+type="file"
+id="reportImage"
+style="
+margin-bottom:20px;
+"
+/>
+
+<button
+onclick="crearReporte()"
+style="
+padding:15px 30px;
+background:#0ea5e9;
+color:white;
+border:none;
+border-radius:12px;
+cursor:pointer;
+"
+>
+
+Enviar reporte
+
+</button>
+
+</section>
+
+<!-- LOGIN -->
+
+<div
+id="loginModal"
+class="login-modal"
+>
+
+<h2>
+Iniciar sesión
+</h2>
+
+<input
+type="email"
+id="loginEmail"
+placeholder="Correo"
+/>
+
+<input
+type="password"
+id="loginPassword"
+placeholder="Contraseña"
+/>
+
+<button
+onclick="loginReal()"
+class="login-btn"
+>
+Entrar
+</button>
+
+<hr style="margin:20px 0;">
+
+<h3>
+Crear cuenta
+</h3>
+
+<input
+type="text"
+id="registerName"
+placeholder="Nombre"
+/>
+
+<input
+type="email"
+id="registerEmail"
+placeholder="Correo"
+/>
+
+<input
+type="password"
+id="registerPassword"
+placeholder="Contraseña"
+/>
+
+<button
+onclick="registerUser()"
+class="register-btn"
+>
+Crear cuenta
+</button>
+
+<button
+
+onclick="
+document.getElementById(
+'loginModal'
+).style.display='none'
+"
+
+class="close-btn"
+>
+
+Cerrar
+
+</button>
+
+</div>
+
+<!-- SOCKET -->
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<!-- JS -->
+
+<script src="js/socket.js"></script>
+
+<script src="js/auth.js"></script>
+
+<script src="js/app.js"></script>
+
+<script src="js/reports.js"></script>
+
+<!-- PWA -->
+
+<script>
+
+if("serviceWorker" in navigator){
+
+    navigator.serviceWorker.register(
+        "sw.js"
+    );
+
+}
+
+</script>
+
+</body>
+</html>
